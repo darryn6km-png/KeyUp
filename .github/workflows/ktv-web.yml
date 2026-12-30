@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   web:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v5
@@ -18,5 +18,4 @@ jobs:
           python build.py
           node --check dist.js
           python -m pip install playwright==1.55.0
-          python -m playwright install chromium --with-deps
           python -u test.py

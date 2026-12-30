@@ -19,7 +19,7 @@ path=Path('/tmp/library/track');path.mkdir(parents=True,exist_ok=True)
 with wave.open(str(path/'instrumental.wav'),'wb')as w:
  w.setparams((1,2,44100,0,'NONE',''));w.writeframes(b''.join(struct.pack('h',int(3000*math.sin(i/30)))for i in range(44100*8)))
 with sync_playwright() as p:
- b=p.chromium.launch(args=['--no-sandbox'])
+ b=p.chromium.launch(channel='chrome',args=['--no-sandbox'])
  def page(width,height):
   x=b.new_page(viewport={'width':width,'height':height});x.set_default_timeout(8000);x.on('pageerror',lambda e:print('ERROR',e));x.goto('http://127.0.0.1:'+str(server.server_port));return x
  tv=page(1440,810);tv.screenshot(path='/tmp/tv.png')

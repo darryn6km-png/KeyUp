@@ -1,0 +1,33 @@
+name: KeyUp tvOS
+on:
+  push:
+    branches: [apple-tv]
+    paths: ['apps/tvos/**', '.github/workflows/tvos.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Verify SDK and run tests
+        working-directory: apps/tvos
+        run: |
+          xcodebuild -showsdks
+          swiftc Sources/Core.swift Tests/main.swift -o "$RUNNER_TEMP/check"
+          "$RUNNER_TEMP/check"
+      - name: Build for Apple TV
+        working-directory: apps/tvos
+        run: |
+          brew install xcodegen
+          xcodegen generate
+          xcodebuild -project KeyUpTV.xcodeproj -scheme KeyUpTV -destination 'generic/platform=tvOS' CODE_SIGNING_ALLOWED=NO build
+          xcodebuild -project KeyUpTV.xcodeproj -scheme KeyUpTV -destination 'generic/platform=tvOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KeyUpTV-simulator
+          path: apps/tvos/build/Build/Products/Debug-appletvsimulator/KeyUpTV.app
+          if-no-files-found: error

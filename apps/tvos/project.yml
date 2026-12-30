@@ -1,0 +1,24 @@
+name: KeyUpTV
+targets:
+  KeyUpTV:
+    type: application
+    platform: tvOS
+    deploymentTarget: "17.0"
+    sources: [Sources]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.keyup.tv
+        SWIFT_VERSION: "5.0"
+        CURRENT_PROJECT_VERSION: 1
+        MARKETING_VERSION: "0.1.0"
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: KeyUp TV
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        NSLocalNetworkUsageDescription: Connect to your KeyUp computer to play songs and display lyrics.
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+    scheme:
+      gatherCoverageData: false

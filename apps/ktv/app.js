@@ -40,7 +40,7 @@ function draw(q=''){
 on('queue',()=>{pop('Up next');if(!queue.length)panel.append(el('p','Choose a song and press + Queue to add it here.'));
  queue.forEach((id,i)=>{const s=songs.find(s=>s.id===id);if(s)panel.append(el('p',(i+1)+' · '+s.title))});
  if(queue.length)panel.append(el('button','Play next',()=>{closeModal();action('next')}))});
-function promptBox(title,label,fn){pop(title);const input=el('input','');input.placeholder=label;input.maxLength=72;const go=()=>{closeModal();fn(input.value.trim())};input.onkeydown=e=>{if(e.key==='Enter'){e.stopPropagation();go()}};panel.append(input,el('button','Continue',go));input.focus()}
+function promptBox(title,label,fn){pop(title);const input=el('input','');input.placeholder=label;input.maxLength=72;const go=()=>{closeModal();fn(input.value.trim())};input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();go()}};panel.append(input,el('button','Continue',go));input.focus()}
 on('search',()=>promptBox('Find a song','Title or artist',q=>{draw(q);$('list').querySelector('button')?.focus()}));
 for(const [id,op] of Object.entries({play:'play',add:'add',pause:'pause',restart:'restart',skip:'next',back:'stop'}))on(id,()=>action(op));
 function audio(){if(!ctx)ctx=new AudioContext();ctx.resume().catch(()=>{})}

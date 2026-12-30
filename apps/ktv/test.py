@@ -5,7 +5,7 @@ rooms={}
 class Handler(http.server.BaseHTTPRequestHandler):
  def log_message(self,*args):pass
  def do_GET(self):
-  self.send_response(200);self.send_header('Content-Type','text/html; charset=utf-8');self.end_headers();self.wfile.write(Path('index.html').read_text().replace('/*QRLIB*/',Path('qr.js').read_text()).replace('/*APP*/',Path('app.js').read_text()).encode())
+  self.send_response(200);self.send_header('Content-Type','text/html; charset=utf-8');self.end_headers();self.wfile.write(Path('index.html').read_text().replace('/*QRLIB*/',Path('qr.js').read_text()).replace('/*APP*/',Path('app.js').read_text()).replace('/*ENGINE*/',Path('engine.js').read_text()).encode())
  def do_POST(self):
   m=json.loads(self.rfile.read(int(self.headers['Content-Length'])));k=m['id'];a=m['action']
   r=rooms.setdefault(k,{})
@@ -44,3 +44,27 @@ with sync_playwright() as p:
  }""",fixture)
  print(pc.locator('#status').inner_text())
  ph.get_by_text('Live test',exact=True).click();tv.get_by_text("Hello",exact=True).wait_for();print('PASS file and lyrics')
+ pc2=page(1440,810)
+ pc2.click('#youtube')
+ addr=pc2.get_by_label('KeyUp PC address')
+ for bad in ['localhost','10.0.0.1:7800@evil.test','192.168.01.1','8.8.8.8','192.168.0.1:80','192.168.2.9/foo']:
+  addr.fill(bad);addr.press('Enter')
+  assert addr.is_visible()
+ addr.fill('192.168.100.30:7800');addr.press('Enter')
+ pc2.get_by_text('iPhone QR',exact=True).click()
+ pc2.wait_for_selector('canvas')
+ iphone=page(390,844)
+ iphone.goto(iphone.url+'?home#pc=192.168.100.30:7800')
+ iphone.get_by_text('Use this PC',exact=True).click()
+ iphone.get_by_label('Song or artist').fill('晚風 & Moon')
+ targets=[]
+ def local(route):
+  targets.append(route.request.url)
+  route.fulfill(body='Local KeyUp fixture',content_type='text/plain')
+ iphone.context.route('http://192.168.100.30:7800/**',local)
+ for label in ['Search in KeyUp ↗','Live queue ↗','Windows stage ↗']:
+  with iphone.context.expect_page() as dest:
+   iphone.get_by_text(label,exact=True).click()
+  dest.value.wait_for_load_state()
+ assert targets==['http://192.168.100.30:7800/?q=%E6%99%9A%E9%A2%A8+%26+Moon','http://192.168.100.30:7800/queue','http://192.168.100.30:7800/stage'],targets
+ print('PASS LAN address, QR, iPhone query, live queue and stage handoff')

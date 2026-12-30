@@ -104,8 +104,12 @@ async function gather(p,desc){
  for(let k=0;k<50&&p.iceGatheringState!=='complete';k++)await wait(100);
  return p.localDescription.toJSON()
 }
+function codeCanvas(url){
+ const q=new QR(5,1);q.addData(url);q.make();const can=el('canvas',''),n=q.getModuleCount();can.width=can.height=(n+8)*10;const c=can.getContext('2d');c.fillStyle='white';c.fillRect(0,0,can.width,can.height);c.fillStyle='#0a1020';for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(q.isDark(i,j))c.fillRect((j+4)*10,(i+4)*10,10,10);
+ return can
+}
 function qr(code){
- const url=location.origin+'/#join='+code,q=new QR(5,1);q.addData(url);q.make();const can=el('canvas',''),n=q.getModuleCount();can.width=can.height=(n+8)*10;const c=can.getContext('2d');c.fillStyle='white';c.fillRect(0,0,can.width,can.height);c.fillStyle='#0a1020';for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(q.isDark(i,j))c.fillRect((j+4)*10,(i+4)*10,10,10);
+ const can=codeCanvas(location.origin+'/#join='+code);
  panel.replaceChildren(can,el('b',code.match(/.{4}/g).join(' ')),el('p','Scan with iPhone Camera, or open '+location.host+' on the PC and choose Join screen. One device per code • 3 minutes.'))
 }
 async function pair(code){

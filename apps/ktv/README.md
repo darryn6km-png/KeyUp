@@ -18,3 +18,9 @@ The Worker serves the bundled UI. D1 holds encrypted WebRTC offers and answers w
 ## Build
 
 Use Python 3 to run python build.py here. The generated dist.js is a standalone Cloudflare module Worker. Bind ROOMS to a dedicated D1 database initialised with schema.sql. Do not commit credentials. The public application is deployed manually. GitHub Actions checks browser behaviour against a local signalling fixture and a synthetic song. The test does not access personal audio.
+
+## Windows AI and YouTube
+
+Open https://ktv.lhideas.com/#youtube to start the LAN handoff. Use upstream KeyUp 0.3.4 on Windows x64. Finish its first-run AI model setup, enable LAN and online import, and permit song requests for the intended profiles. Start the local stage. Enter the private Windows IPv4 address and port shown by KeyUp, then choose iPhone QR. On the phone check the displayed address and use the same trusted Wi-Fi. Search passes q to KeyUp's songs page in a separate tab. Use the result's request button in KeyUp to add it to the Windows room. KeyUp handles sign-in, permissions, model downloads and playback. The browser demo queue is independent. The PC must stay awake.
+
+The handoff is a link, not a tunnel. It does not detect an installed engine or grant access to it. Only the LAN address is remembered in the browser. The QR uses a fragment and carries no credentials. KeyUp uses local HTTP by default so use trusted home Wi-Fi and avoid entering owner credentials on a phone. The tests intercept the LAN URLs and do not access YouTube or real PCs.

@@ -17,7 +17,7 @@ jobs:
         run: |
           $null = [scriptblock]::Create((Get-Content -Raw apps/tvos/Check-KeyUp.ps1))
   build:
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
@@ -29,6 +29,10 @@ jobs:
           xcodebuild -showsdks
           swiftc Sources/Core.swift Tests/main.swift -o "$RUNNER_TEMP/check"
           "$RUNNER_TEMP/check"
+      - name: Type check against the tvOS SDK
+        working-directory: apps/tvos
+        run: |
+          xcrun --sdk appletvos swiftc -sdk "$(xcrun --sdk appletvos --show-sdk-path)" -target arm64-apple-tvos17.0 -swift-version 5 -parse-as-library -typecheck Sources/*.swift
       - name: Build for Apple TV
         working-directory: apps/tvos
         run: |

@@ -17,5 +17,5 @@ jobs:
         run: |
           python build.py
           node --check dist.js
-          python -m pip install playwright==1.55.0
+          python -m pip install playwright
           python -u test.py

@@ -32,7 +32,11 @@ function draw(q=''){
  $('list').replaceChildren();
  for(const s of songs.filter(s=>(s.title+' '+s.artist).toLowerCase().includes(q.toLowerCase()))){
   const b=el('button','',()=>{select(s);action('play',s.id)}),pic=el('span',''),info=el('span','');
-  b.onfocus=()=>select(s);pic.className='cover';pic.style.filter='hue-rotate('+songs.indexOf(s)*72+'deg)';info.className='info';info.append(el('b',s.title),el('small',s.artist+' · '+fmt(s.duration)));b.append(pic,info);$('list').append(b)
+  b.onfocus=()=>select(s);pic.className='cover';pic.style.filter='hue-rotate('+songs.indexOf(s)*72+'deg)';info.className='info';info.append(el('b',s.title),el('small',s.artist+' · '+fmt(s.duration)));b.append(pic,info);
+  if(mode==='remote'){
+    const row=el('div',''),plus=el('button','＋',()=>{action('add',s.id);note('Added • '+s.title)});
+    plus.setAttribute('aria-label','Queue '+s.title);row.style.cssText='display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px';row.append(b,plus);$('list').append(row)
+  }else $('list').append(b)
  }
  if(!$('list').children.length)txt('list','No songs found. Try another search.');
  txt('heading',q?'Results • '+q:'Song library');update()
@@ -108,7 +112,7 @@ async function pair(code){
  const host=!code;let active=true,p;
  if(host){audio();code=rnd()}
  pop(host?'Pair a device':'Connecting to screen');panel.append(el('p','Connecting on your home network…'));
- function fail(message){if(!active)return;active=false;p?.close();panel.replaceChildren(el('p',message))}
+ function fail(message){if(!active)return;active=false;p?.close();panel.replaceChildren(el('p',message));if(!host)panel.append(el('button','Start over',()=>location.reload()))}
  cleanup=()=>{if(active){active=false;p?.close()}};
  try{
  p=new RTCPeerConnection({iceServers:[]});
@@ -178,7 +182,7 @@ async function receive(d,raw,host){
  }else if(mode==='remote'&&m.type==='state'){
  const changed=JSON.stringify(m.songs)!==JSON.stringify(songs);
  songs=m.songs;queue=m.queue;current=null;
- if(changed){select(songs.find(s=>s.id===selected.id)||songs[0]);draw()}
+ if(changed||!$('list').querySelector('[aria-label]')){select(songs.find(s=>s.id===selected.id)||songs[0]);draw()}
  update();const playing=songs.find(s=>s.id===m.current);txt('status',playing?(m.paused?'Paused • ':'Playing • ')+playing.title:'Connected to screen');
  txt('play','▶　Play on TV')
  }

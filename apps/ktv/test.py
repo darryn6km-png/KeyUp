@@ -27,5 +27,11 @@ with sync_playwright() as p:
  def pair(role):
   tv.click('#pair');tv.wait_for_selector('canvas');code=tv.locator('#panel b').inner_text()
   x=page(390,844);x.click('#connect');x.fill('#panel input',code);x.keyboard.press('Enter');x.get_by_text(role).click();tv.wait_for_selector('dialog',state='hidden');return x
- ph=pair('Use as remote');ph.screenshot(path='/tmp/phone.png');ph.locator('#list button').nth(1).click();tv.wait_for_selector('#stage');print(tv.inner_text('#playing'));ph.get_by_text('Play / pause').click();tv.wait_for_timeout(300);print(tv.inner_text('#pause'));ph.get_by_text('Stop',exact=True).click();tv.wait_for_selector('#stage',state='hidden')
- pc=pair('Share Windows library');pc.set_input_files('#folder','/tmp/library');ph.get_by_text('Live test',exact=True).click();tv.get_by_text("Hello",exact=True).wait_for();print('PASS file and lyrics')
+ ph=pair('Use as remote');ph.screenshot(path='/tmp/phone.png');ph.get_by_text('晚風',exact=True).click();tv.wait_for_selector('#stage');print(tv.inner_text('#playing'));ph.get_by_text('Play / pause').click();tv.wait_for_timeout(300);print(tv.inner_text('#pause'));ph.get_by_text('Stop',exact=True).click();tv.wait_for_selector('#stage',state='hidden')
+ pc=pair('Share Windows library');print(pc.locator('#folder').count(),pc.url)
+ pc.click('#import')
+ with pc.expect_file_chooser() as chosen:
+  pc.get_by_text('Choose folder',exact=True).click()
+ chosen.value.set_files('/tmp/library',timeout=20000)
+ print(pc.locator('#status').inner_text())
+ ph.get_by_text('Live test',exact=True).click();tv.get_by_text("Hello",exact=True).wait_for();print('PASS file and lyrics')

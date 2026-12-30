@@ -52,11 +52,11 @@ with sync_playwright() as p:
  for bad in ['localhost','10.0.0.1:7800@evil.test','192.168.01.1','8.8.8.8','192.168.0.1:80','192.168.2.9/foo']:
   addr.fill(bad);addr.press('Enter')
   assert addr.is_visible()
- addr.fill('192.168.100.30:7800');addr.press('Enter')
+ addr.fill('192.168.100.30:7800/r/123456');addr.press('Enter')
  pc2.get_by_text('iPhone QR',exact=True).click()
  pc2.wait_for_selector('canvas')
  iphone=page(390,844)
- iphone.goto(iphone.url+'?home#pc=192.168.100.30:7800')
+ iphone.goto(iphone.url+'?home#pc=192.168.100.30:7800/r/123456')
  iphone.get_by_text('Use this PC',exact=True).click()
  iphone.get_by_label('Song or artist').fill('晚風 & Moon')
  targets=[]
@@ -64,9 +64,9 @@ with sync_playwright() as p:
   targets.append(route.request.url)
   route.fulfill(body='Local KeyUp fixture',content_type='text/plain')
  iphone.context.route('http://192.168.100.30:7800/**',local)
- for label in ['Search in KeyUp ↗','Live queue ↗','Windows stage ↗']:
+ for label in ['Join KeyUp room ↗','Search in KeyUp ↗','Live queue ↗','Windows stage ↗']:
   with iphone.context.expect_page() as dest:
    iphone.get_by_text(label,exact=True).click()
   dest.value.wait_for_load_state()
- assert targets==['http://192.168.100.30:7800/?q=%E6%99%9A%E9%A2%A8+%26+Moon','http://192.168.100.30:7800/queue','http://192.168.100.30:7800/stage'],targets
+ assert targets==['http://192.168.100.30:7800/r/123456','http://192.168.100.30:7800/?q=%E6%99%9A%E9%A2%A8+%26+Moon','http://192.168.100.30:7800/queue','http://192.168.100.30:7800/stage'],targets
  print('PASS LAN address, QR, iPhone query, live queue and stage handoff')

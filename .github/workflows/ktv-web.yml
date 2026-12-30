@@ -1,0 +1,22 @@
+name: KeyUp Web
+on:
+  push:
+    branches: [ktv-web]
+    paths: ['apps/ktv/**', '.github/workflows/ktv-web.yml']
+permissions:
+  contents: read
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - working-directory: apps/ktv
+        run: |
+          python build.py
+          node --check dist.js
+          python -m pip install playwright==1.55.0
+          python -m playwright install chromium --with-deps
+          python -u test.py

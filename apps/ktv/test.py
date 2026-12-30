@@ -23,15 +23,24 @@ with sync_playwright() as p:
  def page(width,height):
   x=b.new_page(viewport={'width':width,'height':height});x.set_default_timeout(8000);x.on('pageerror',lambda e:print('ERROR',e));x.goto('http://127.0.0.1:'+str(server.server_port));return x
  tv=page(1440,810);tv.screenshot(path='/tmp/tv.png')
- tv.keyboard.press('Enter');tv.wait_for_timeout(500);print(tv.locator('#sung').inner_text());tv.keyboard.press('Escape')
+ tv.keyboard.press('ArrowRight');assert tv.locator('#add:focus').count()==1;tv.keyboard.press('ArrowLeft');tv.keyboard.press('Enter');tv.wait_for_timeout(500);print(tv.locator('#sung').inner_text());tv.keyboard.press('Escape')
  def pair(role):
   tv.click('#pair');tv.wait_for_selector('canvas');code=tv.locator('#panel b').inner_text()
   x=page(390,844);x.click('#connect');x.fill('#panel input',code);x.keyboard.press('Enter');x.get_by_text(role).click();tv.wait_for_selector('dialog',state='hidden');return x
- ph=pair('Use as remote');ph.screenshot(path='/tmp/phone.png');ph.get_by_text('晚風',exact=True).click();tv.wait_for_selector('#stage');print(tv.inner_text('#playing'));ph.get_by_text('Play / pause').click();tv.wait_for_timeout(300);print(tv.inner_text('#pause'));ph.get_by_text('Stop',exact=True).click();tv.wait_for_selector('#stage',state='hidden')
+ ph=pair('Use as remote');ph.screenshot(path='/tmp/phone.png');ph.get_by_text('晚風',exact=True).click();tv.wait_for_selector('#stage');print(tv.inner_text('#playing'));ph.get_by_text('Play / pause').click();tv.wait_for_timeout(300);assert tv.inner_text('#pause')=='Play';ph.get_by_text('Stop',exact=True).click();tv.wait_for_selector('#stage',state='hidden')
  pc=pair('Share Windows library');print(pc.locator('#folder').count(),pc.url)
  pc.click('#import')
  with pc.expect_file_chooser() as chosen:
   pc.get_by_text('Choose folder',exact=True).click()
- chosen.value.set_files('/tmp/library',timeout=20000)
+ # Chrome's headless picker cannot confirm a directory upload. Supply synthetic browser files.
+ import base64
+ fixture=[(f.name,base64.b64encode(f.read_bytes()).decode()) for f in path.iterdir()]
+ pc.evaluate("""async files=>{
+ const data=files.map(([name,value])=>{
+   const file=new File([Uint8Array.from(atob(value),c=>c.charCodeAt(0))],name);
+   Object.defineProperty(file,'webkitRelativePath',{value:'library/track/'+name}); return file;
+ });
+ await document.getElementById('folder').onchange({target:{files:data}})
+ }""",fixture)
  print(pc.locator('#status').inner_text())
  ph.get_by_text('Live test',exact=True).click();tv.get_by_text("Hello",exact=True).wait_for();print('PASS file and lyrics')

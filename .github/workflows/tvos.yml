@@ -6,8 +6,18 @@ on:
 permissions:
   contents: read
 jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Validate Windows check syntax
+        shell: powershell
+        run: |
+          $null = [scriptblock]::Create((Get-Content -Raw apps/tvos/Check-KeyUp.ps1))
   build:
-    runs-on: macos-15
+    runs-on: macos-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
@@ -22,7 +32,7 @@ jobs:
       - name: Build for Apple TV
         working-directory: apps/tvos
         run: |
-          brew install xcodegen
+          command -v xcodegen || brew install xcodegen
           xcodegen generate
           xcodebuild -project KeyUpTV.xcodeproj -scheme KeyUpTV -destination 'generic/platform=tvOS' CODE_SIGNING_ALLOWED=NO build
           xcodebuild -project KeyUpTV.xcodeproj -scheme KeyUpTV -destination 'generic/platform=tvOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build

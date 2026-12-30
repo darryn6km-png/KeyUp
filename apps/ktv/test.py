@@ -46,6 +46,8 @@ with sync_playwright() as p:
  ph.get_by_text('Live test',exact=True).click();tv.get_by_text("Hello",exact=True).wait_for();print('PASS file and lyrics')
  pc2=page(1440,810)
  pc2.click('#youtube')
+ pc2.locator('#panel input[type=file]').set_input_files({'name':'fake.exe','mimeType':'application/octet-stream','buffer':b'not an installer'})
+ pc2.get_by_text('Does not match',exact=False).wait_for()
  addr=pc2.get_by_label('KeyUp PC address')
  for bad in ['localhost','10.0.0.1:7800@evil.test','192.168.01.1','8.8.8.8','192.168.0.1:80','192.168.2.9/foo']:
   addr.fill(bad);addr.press('Enter')

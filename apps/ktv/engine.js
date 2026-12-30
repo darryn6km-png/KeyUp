@@ -35,7 +35,19 @@ function engineStart(){
  address.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();proceed()}};
  const ready=el('button','Continue',proceed);ready.className='primary';
  const release=el('a','Official Windows release ↗');release.href='https://github.com/owenliu0924/KeyUp/releases/tag/v0.3.4';release.rel='noopener noreferrer';release.target='_blank';release.className='mint';
- panel.append(setup,address,hint,ready,el('br',''),release)
+ const picker=el('input','');picker.type='file';picker.accept='.exe';picker.hidden=true;
+ const result=el('p','');result.setAttribute('role','status');
+ picker.onchange=async()=>{
+  const file=picker.files[0];if(!file)return;
+  if(file.size>60000000){result.textContent='Unexpected file size. Do not open it.';return}
+  result.textContent='Checking locally…';
+  try{
+   const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await file.arrayBuffer())),n=>n.toString(16).padStart(2,'0')).join('');
+   result.textContent=digest==='afe7cdfd5408fe73c1fe58288d1f74dd61e1d3477db5d73c94e10ef137ff9175'?'Matches the official v0.3.4 x64 installer. It is unsigned. A match only confirms file integrity.':'Does not match the published 0.3.4 x64 installer. Do not run this file.';
+  }catch{result.textContent='Could not verify the file.'}
+ };
+ const check=el('button','Verify installer',()=>picker.click());check.className='compact';
+ panel.append(setup,address,hint,ready,el('br',''),release,check,picker,result)
 }
 function engineHome(addr,verify=false){
  if(!engineAddr(addr))return engineStart();

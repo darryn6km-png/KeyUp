@@ -1,0 +1,24 @@
+name: KeyUp TV portable checks
+on:
+  push:
+    branches: [apple-tv]
+    paths: ['apps/tvos/Sources/**', 'apps/tvos/Tests/**', '.github/workflows/tv-contracts.yml']
+permissions:
+  contents: read
+jobs:
+  contracts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Test Swift contracts without Apple SDKs
+        working-directory: apps/tvos
+        run: |
+          swift --version
+          swiftc Sources/Core.swift Tests/main.swift -o "$RUNNER_TEMP/check"
+          "$RUNNER_TEMP/check"
+          swiftc -frontend -parse Sources/*.swift
+          { echo 'import FoundationNetworking'; cat Sources/Server.swift; } > "$RUNNER_TEMP/Server.swift"
+          swiftc -swift-version 5 -typecheck Sources/Core.swift "$RUNNER_TEMP/Server.swift"
